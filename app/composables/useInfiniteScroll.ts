@@ -63,6 +63,7 @@ export function useInfiniteScroll(containerRef: Ref<HTMLElement | undefined>) {
     for (let i = startIndex; i < startIndex + visibleCount; i++) {
       const imgIndex = ((i % images.length) + images.length * 1000) % images.length
       const image = images[imgIndex]
+      if (!image) continue
       const yPos = i * ITEM_SIZE - normalizedOffset
 
       items.push({

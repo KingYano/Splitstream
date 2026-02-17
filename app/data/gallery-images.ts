@@ -88,7 +88,8 @@ export function getRelatedImages(slug: string, count = 4): GalleryImage[] {
   const startIndex = (current.id - 1) % others.length
   const result: GalleryImage[] = []
   for (let i = 0; i < count; i++) {
-    result.push(others[(startIndex + i) % others.length])
+    const img = others[(startIndex + i) % others.length]
+    if (img) result.push(img)
   }
   return result
 }
