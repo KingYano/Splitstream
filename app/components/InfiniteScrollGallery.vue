@@ -1,7 +1,7 @@
 <template>
   <div
     ref="containerRef"
-    class="w-full h-screen bg-dark flex gap-3.5 p-4 cursor-grab select-none overflow-hidden relative font-melody"
+    class="w-full h-screen bg-paper flex gap-4 md:gap-5 px-4 md:px-6 cursor-grab select-none overflow-hidden relative transition-colors duration-300"
     @touchstart="onTouchStart"
     @touchend="onTouchEnd"
   >
@@ -13,6 +13,7 @@
     >
       <ScrollColumn :items="leftItems" direction="up" />
     </div>
+
     <div
       class="flex-1 gallery-column-right"
       :class="loaderDone ? 'gallery-column-visible' : 'gallery-column-hidden'"
@@ -40,16 +41,16 @@ const rightItems = computed(() => getVisibleItems('down', RIGHT_IMAGES))
 <style scoped>
 .gallery-column-hidden {
   opacity: 0;
-  transform: scale(0.96);
+  transform: translateY(20px);
 }
 .gallery-column-visible {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(0);
 }
 .gallery-column-left {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .gallery-column-right {
-  transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
+  transition: opacity 0.6s ease 0.12s, transform 0.6s ease 0.12s;
 }
 </style>

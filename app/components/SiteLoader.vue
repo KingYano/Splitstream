@@ -1,60 +1,31 @@
 <template>
-  <Teleport to="body">
-    <Transition :css="false" @leave="onLeave">
-      <div
-        v-if="visible"
-        class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-dark w-screen h-screen"
-      >
-        <!-- Content Wrapper for separate animation -->
-        <div class="loader-content flex flex-col items-center justify-center">
-          <!-- Spinner + Content -->
-          <div class="relative flex items-center justify-center w-48 h-48">
-            <svg
-              class="absolute inset-0 w-full h-full animate-spin-slow"
-              viewBox="0 0 192 192"
-              fill="none"
+  <Transition :css="false" @leave="onLeave">
+    <div
+      v-if="visible"
+      class="fixed inset-0 z-[9999] flex items-center justify-center bg-paper w-screen h-screen overflow-hidden transition-colors duration-300"
+    >
+      <div class="loader-content flex flex-col items-center">
+        <h1 class="text-ink text-4xl md:text-6xl font-light tracking-tight leading-none loader-brand opacity-0">
+          Splitstream
+        </h1>
+
+        <div class="h-5 overflow-hidden relative w-full flex justify-center mt-3">
+          <Transition name="word-swap" mode="out-in">
+            <span
+              :key="currentWord"
+              class="block text-[10px] font-medium tracking-[0.4em] text-muted uppercase absolute top-0"
             >
-              <circle
-                cx="96"
-                cy="96"
-                r="92"
-                stroke="rgba(255,255,255,0.1)"
-                stroke-width="2"
-              />
-              <circle
-                cx="96"
-                cy="96"
-                r="92"
-                stroke="white"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-dasharray="145 433"
-              />
-            </svg>
+              {{ currentWord }}
+            </span>
+          </Transition>
+        </div>
 
-            <!-- Text Inside Circle -->
-            <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span class="font-melody text-white tracking-wide mb-1" style="font-size: 24px">
-                Splitstream
-              </span>
-
-              <!-- Rotating words -->
-              <div class="h-5 overflow-hidden relative w-full flex justify-center">
-                <Transition name="word-swap" mode="out-in">
-                  <span
-                    :key="currentWord"
-                    class="block text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase absolute top-0"
-                  >
-                    {{ currentWord }}
-                  </span>
-                </Transition>
-              </div>
-            </div>
-          </div>
+        <div class="w-48 h-px bg-rule mt-6 relative overflow-hidden">
+          <div class="loader-bar absolute inset-y-0 left-0 w-0 bg-accent h-full" />
         </div>
       </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </Transition>
 </template>
 
 <script setup lang="ts">
@@ -71,9 +42,28 @@ const wordIndex = ref(0)
 const currentWord = computed(() => words[wordIndex.value])
 
 let interval: ReturnType<typeof setInterval> | undefined
+const timeoutId = ref<ReturnType<typeof setTimeout>>()
+
+useHead({
+  bodyAttrs: {
+    style: computed(() => visible.value ? 'overflow: hidden' : ''),
+  },
+})
 
 onMounted(() => {
-  document.body.style.overflow = 'hidden'
+  gsap.to('.loader-brand', {
+    opacity: 1,
+    duration: 0.7,
+    ease: 'power2.out',
+    delay: 0.2,
+  })
+
+  gsap.to('.loader-bar', {
+    width: '100%',
+    duration: TOTAL_DURATION / 1000 - 0.4,
+    ease: 'power1.inOut',
+    delay: 0.3,
+  })
 
   interval = setInterval(() => {
     if (wordIndex.value < words.length - 1) {
@@ -81,7 +71,7 @@ onMounted(() => {
     }
   }, WORD_DURATION)
 
-  setTimeout(() => {
+  timeoutId.value = setTimeout(() => {
     if (interval) clearInterval(interval)
     visible.value = false
   }, TOTAL_DURATION)
@@ -92,31 +82,28 @@ function onLeave(el: Element, done: () => void) {
 
   const tl = gsap.timeline({
     onComplete: () => {
-      document.body.style.overflow = ''
       emit('done')
       done()
-    }
+    },
   })
 
-  // 1. Fade out content and move it up slightly
   tl.to(content, {
     opacity: 0,
-    y: -50,
-    duration: 0.8,
-    ease: 'power3.inOut'
+    y: -20,
+    duration: 0.4,
+    ease: 'power2.in',
   })
 
-  // 2. Slide the curtain up to reveal the page
   tl.to(el, {
-    yPercent: -100,
-    duration: 1.2,
-    ease: 'expo.inOut'
-  }, '-=0.5')
+    opacity: 0,
+    duration: 0.4,
+    ease: 'power2.in',
+  }, '-=0.1')
 }
 
 onUnmounted(() => {
   if (interval) clearInterval(interval)
-  document.body.style.overflow = ''
+  if (timeoutId.value) clearTimeout(timeoutId.value)
 })
 </script>
 
@@ -132,14 +119,5 @@ onUnmounted(() => {
 .word-swap-leave-to {
   opacity: 0;
   transform: translateY(-10px);
-}
-
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.animate-spin-slow {
-  animation: spin-slow 1.8s linear infinite;
 }
 </style>

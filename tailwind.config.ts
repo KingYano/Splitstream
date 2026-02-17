@@ -4,10 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        dark: '#08080f',
+        paper: 'var(--color-paper)',
+        ink: 'var(--color-ink)',
+        muted: 'var(--color-muted)',
+        rule: 'var(--color-rule)',
+        accent: 'var(--color-accent)',
       },
       fontFamily: {
-        melody: ['BL Melody', 'sans-serif'],
+        sans: ['Hanken Grotesk', 'Helvetica Neue', 'Helvetica', 'sans-serif'],
       },
     },
   },

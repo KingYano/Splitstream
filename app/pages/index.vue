@@ -3,5 +3,7 @@ useHead({ title: 'Gallery' })
 </script>
 
 <template>
-  <InfiniteScrollGallery />
+  <div>
+    <InfiniteScrollGallery />
+  </div>
 </template>

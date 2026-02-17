@@ -75,7 +75,6 @@ export function useInfiniteScroll(containerRef: Ref<HTMLElement | undefined>) {
     return items
   }
 
-  // wheel & touchmove need { passive: false } for preventDefault() — not possible via template syntax
   watch(containerRef, (el, _, onCleanup) => {
     if (!el) return
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -85,6 +84,10 @@ export function useInfiniteScroll(containerRef: Ref<HTMLElement | undefined>) {
       el.removeEventListener('touchmove', onTouchMove)
       if (rafId.value !== null) cancelAnimationFrame(rafId.value)
     })
+  })
+
+  onScopeDispose(() => {
+    if (rafId.value !== null) cancelAnimationFrame(rafId.value)
   })
 
   return {

@@ -1,9 +1,9 @@
 <template>
-  <div class="h-full relative overflow-hidden rounded-[20px]">
+  <div class="h-full relative overflow-hidden">
     <div
       v-for="(item, index) in items"
       :key="item.key"
-      class="absolute top-0 left-0 right-0 rounded-2xl overflow-hidden will-change-transform cursor-pointer"
+      class="group absolute top-0 left-0 right-0 overflow-hidden will-change-transform cursor-pointer"
       :class="loaderDone ? 'image-visible' : 'image-hidden'"
       :style="{
         height: `${IMAGE_HEIGHT}px`,
@@ -21,17 +21,31 @@
         :alt="item.image.label"
         loading="eager"
         draggable="false"
-        class="w-full h-full object-cover block select-none pointer-events-none"
+        class="w-full h-full object-cover block select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
+
+      <div class="absolute inset-0 bg-paper/0 group-hover:bg-paper/40 transition-colors duration-300 pointer-events-none flex items-end">
+        <div class="w-full px-4 pb-3 pt-6 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+          <div class="flex items-baseline justify-between">
+            <span class="text-ink text-[13px] font-medium tracking-tight">
+              {{ item.image.label }}
+            </span>
+            <span class="text-[10px] font-medium tracking-wide text-accent">
+              {{ String(item.image.id).padStart(2, '0') }}
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div
-        class="absolute pointer-events-none px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-sm text-white text-xs font-semibold tracking-[1.5px] uppercase whitespace-nowrap transition-opacity duration-200"
+        class="absolute pointer-events-none px-2 py-1 bg-ink text-paper text-[10px] font-medium tracking-wide whitespace-nowrap transition-opacity duration-150"
         :class="hoveredSlug === item.image.slug ? 'opacity-100' : 'opacity-0'"
         :style="{
-          left: `${mousePos.x + 14}px`,
-          top: `${mousePos.y + 14}px`,
+          left: `${mousePos.x + 12}px`,
+          top: `${mousePos.y + 12}px`,
         }"
       >
-        {{ item.image.label }}
+        View
       </div>
     </div>
   </div>
